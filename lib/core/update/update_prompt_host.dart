@@ -108,13 +108,13 @@ class _UpdatePromptHostState extends State<UpdatePromptHost> {
 
   /// Builds an installer download request from the latest release state.
   UpdateRelease? _downloadableRelease(UpdateState state) {
-    if (state.fileName.isEmpty || state.checksumUrl.isEmpty) return null;
+    if (state.fileName.isEmpty || state.sha256.isEmpty) return null;
     return UpdateRelease(
       version: state.latest,
       releaseUrl: state.releaseUrl,
       assetName: state.fileName,
       assetUrl: state.downloadUrl,
-      checksumUrl: state.checksumUrl,
+      sha256: state.sha256,
     );
   }
 

@@ -3,10 +3,11 @@ import 'dart:io';
 
 /// One downloadable file attached to a GitHub release.
 class ReleaseAsset {
-  const ReleaseAsset(this.name, this.url);
+  const ReleaseAsset(this.name, this.url, {this.sha256});
 
   final String name;
   final String url;
+  final String? sha256;
 }
 
 /// The newest published release of ChurchLib.

@@ -49,7 +49,6 @@ class UpdateCubit extends Cubit<UpdateState> {
 
     final host = HostPlatform.detect();
     final asset = host == null ? null : pickAsset(release.assets, host);
-    final checksum = _findChecksum(release.assets);
     emit(
       UpdateState(
         status: UpdateStatus.available,
@@ -57,19 +56,11 @@ class UpdateCubit extends Cubit<UpdateState> {
         latest: release.version,
         downloadUrl: asset?.url ?? release.pageUrl,
         fileName: asset?.name ?? '',
-        checksumUrl: checksum?.url ?? '',
+        sha256: asset?.sha256 ?? '',
         releaseUrl: release.pageUrl,
         checkSequence: checkSequence,
       ),
     );
-  }
-
-  /// Finds the checksum manifest attached to a release.
-  ReleaseAsset? _findChecksum(List<ReleaseAsset> assets) {
-    for (final asset in assets) {
-      if (asset.name == 'SHA256SUMS.txt') return asset;
-    }
-    return null;
   }
 
   @override
