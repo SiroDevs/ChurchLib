@@ -13,10 +13,16 @@ extension SongSearchDataHandlers on SongSearchScreenState {
     return filterSongsByQuery(searchQuery.toLowerCase(), selectedSongs);
   }
 
+  // True while the "All" tab is active
+  bool get showingAllSongbooks =>
+      _songState.selectedBook?.isAllSongbooks ?? false;
+
+  // Index of the active tab, where tab 0 is "All"
   int get selectedBook {
-    final bookId = _songState.selectedBook?.bookId;
-    final index = books.indexWhere((book) => book.bookId == bookId);
-    return index < 0 ? 0 : index;
+    final selected = _songState.selectedBook;
+    if (selected == null || selected.isAllSongbooks) return 0;
+    final index = books.indexWhere((book) => book.bookId == selected.bookId);
+    return index < 0 ? 0 : index + 1;
   }
 
   SongExt _emptySong() => SongExt(0, 0, 0, 0, '', '', '', 0, 0, false, '');
@@ -25,17 +31,10 @@ extension SongSearchDataHandlers on SongSearchScreenState {
   void onSearch(String query) => setState(() => searchQuery = query);
 
   void _onSearchStateLoaded(SongSearchState state) {
-    if (state.books.isEmpty) {
-      selectedSong = _emptySong();
-      return;
-    }
-    if (state.selectedBook == null) {
-      _bloc.add(FilterData(state.books.first));
-      return;
-    }
-    selectedSong = state.selectedSongs.isEmpty
+    final bookSongs = state.selectedSongs;
+    selectedSong = state.books.isEmpty || bookSongs.isEmpty
         ? _emptySong()
-        : state.selectedSongs.first;
+        : bookSongs.first;
   }
 
   Widget _emptyLibrary(BuildContext context, AppLocalizations l10n) => Scaffold(

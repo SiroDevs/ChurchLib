@@ -297,6 +297,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSongsInSongbook => 'No songs are available in this songbook.';
 
   @override
+  String get allSongbooks => 'All';
+
+  @override
   String get selectSongsAfresh => 'Select Songs Afresh';
 
   @override

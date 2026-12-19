@@ -61,6 +61,13 @@ bool isNewerVersion(String latest, String current) {
 Future<ReleaseInfo?> fetchLatestRelease() async =>
     await _fromApi() ?? await _fromRedirect();
 
+/// Extracts a valid SHA-256 digest from GitHub's release asset metadata.
+String? _sha256FromDigest(Object? digest) {
+  if (digest is! String) return null;
+  final match = RegExp(r'^sha256:([a-fA-F0-9]{64})$').firstMatch(digest);
+  return match?.group(1)?.toLowerCase();
+}
+
 Future<ReleaseInfo?> _fromApi() async {
   try {
     final response = await http
@@ -78,7 +85,11 @@ Future<ReleaseInfo?> _fromApi() async {
     if (version == null) return null;
     final assets = [
       for (final a in (json['assets'] as List? ?? const []))
-        ReleaseAsset('${a['name']}', '${a['browser_download_url']}'),
+        ReleaseAsset(
+          '${a['name']}',
+          '${a['browser_download_url']}',
+          sha256: _sha256FromDigest(a['digest']),
+        ),
     ];
     return ReleaseInfo(
       version: version,

@@ -300,6 +300,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune chanson n\'est disponible dans ce recueil de chansons.';
 
   @override
+  String get allSongbooks => 'Tous';
+
+  @override
   String get selectSongsAfresh => 'Sélectionnez à nouveau les chansons';
 
   @override

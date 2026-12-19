@@ -1,5 +1,4 @@
 // Dart imports:
-import 'dart:convert';
 import 'dart:io';
 
 // Package imports:
@@ -10,7 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'update_release.dart';
 import 'update_notification_service.dart';
 
-/// Downloads release installers and verifies them against the published checksums.
+/// Downloads release installers and verifies GitHub's published SHA-256 digest.
 class UpdateService {
   final HttpClient _http = HttpClient()..userAgent = 'ChurchLib';
   final UpdateNotificationService _notifications = UpdateNotificationService();
@@ -30,7 +29,6 @@ class UpdateService {
       throw const FormatException('Release asset name is invalid.');
     }
     _requireGitHubUrl(release.assetUrl);
-    _requireGitHubUrl(release.checksumUrl);
     final directory = await getApplicationSupportDirectory();
     final updatesDirectory = Directory(
       '${directory.path}${Platform.pathSeparator}updates',
@@ -39,13 +37,10 @@ class UpdateService {
     final file = File(
       '${updatesDirectory.path}${Platform.pathSeparator}${release.assetName}',
     );
-    final expectedHash = await _checksumFor(
-      Uri.parse(release.checksumUrl),
-      release.assetName,
-    );
-    if (expectedHash == null) {
-      throw const FormatException('Release checksum was not published.');
+    if (!RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(release.sha256)) {
+      throw const FormatException('Release checksum is invalid.');
     }
+    final expectedHash = release.sha256.toLowerCase();
     if (await file.exists() && await _matchesHash(file, expectedHash)) {
       return file;
     }
@@ -75,20 +70,7 @@ class UpdateService {
   Future<void> showNotification(String title, String body, String url) =>
       _notifications.show(title, body, url);
 
-  /// Finds the checksum entry for the selected installer.
-  Future<String?> _checksumFor(Uri checksumUri, String assetName) async {
-    final request = await _http.getUrl(checksumUri);
-    final response = await request.close().timeout(const Duration(seconds: 20));
-    if (response.statusCode != HttpStatus.ok) return null;
-    final manifest = await response.transform(utf8.decoder).join();
-    for (final line in manifest.split('\n')) {
-      final match = RegExp(r'^([a-fA-F0-9]{64})\s+\*?(.+)$').firstMatch(line);
-      if (match?.group(2) == assetName) return match!.group(1)!.toLowerCase();
-    }
-    return null;
-  }
-
-  /// Confirms that a file matches its published SHA-256 digest.
+  /// Confirms a downloaded file matches its published SHA-256 digest.
   Future<bool> _matchesHash(File file, String expected) async {
     final actual = await sha256.bind(file.openRead()).first;
     return actual.toString() == expected;

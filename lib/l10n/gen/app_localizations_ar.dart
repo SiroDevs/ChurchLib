@@ -297,6 +297,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noSongsInSongbook => 'لا توجد أغانٍ متوفرة في كتاب الأغاني هذا.';
 
   @override
+  String get allSongbooks => 'الكل';
+
+  @override
   String get selectSongsAfresh => 'حدد الأغاني من جديد';
 
   @override

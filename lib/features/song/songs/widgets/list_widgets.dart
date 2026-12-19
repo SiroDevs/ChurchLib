@@ -7,18 +7,20 @@ class BooksList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final tabs = [allSongbooksEntry(), ...books];
     return SizedBox(
       height: 40,
       child: ListView.separated(
         shrinkWrap: true,
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.all(5),
-        itemCount: books.length,
+        itemCount: tabs.length,
         separatorBuilder: (context, index) => const SizedBox(width: 5),
         itemBuilder: (context, index) {
-          final SongBook book = books[index];
+          final SongBook book = tabs[index];
           return SearchBookItem(
-            text: book.title!,
+            text: book.isAllSongbooks ? l10n.allSongbooks : book.title!,
             isSelected: selectedBook == index,
             onPressed: () {
               context.read<SongSearchBloc>().add(FilterData(book));
@@ -34,6 +36,7 @@ class SongsList extends StatelessWidget {
   final List<SongExt> songs;
   final SongExt selectedSong;
   final bool isBigScreen;
+  final bool showSongbook;
   final void Function(SongExt, bool) onTap;
 
   const SongsList({
@@ -42,6 +45,7 @@ class SongsList extends StatelessWidget {
     required this.selectedSong,
     required this.onTap,
     this.isBigScreen = false,
+    this.showSongbook = false,
   });
 
   @override
@@ -57,6 +61,7 @@ class SongsList extends StatelessWidget {
         return SearchSongItem(
           song: song,
           height: 50,
+          isSearching: showSongbook,
           isSelected: isBigScreen ? song == selectedSong : false,
           onTap: () => onTap(song, !isBigScreen),
           onDoubleTap: () {

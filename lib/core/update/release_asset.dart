@@ -3,10 +3,11 @@ import 'dart:io';
 
 /// One downloadable file attached to a GitHub release.
 class ReleaseAsset {
-  const ReleaseAsset(this.name, this.url);
+  const ReleaseAsset(this.name, this.url, {this.sha256});
 
   final String name;
   final String url;
+  final String? sha256;
 }
 
 /// The newest published release of ChurchLib.
@@ -25,7 +26,7 @@ class ReleaseInfo {
   final List<ReleaseAsset> assets;
 }
 
-/// Release assets use dotted build suffixes in their version strings.
+/// Release assets use the version in their filenames without build metadata.
 /// The ChurchLib-Admin landing page uses this same naming convention:
 ///   x64.exe (Windows installer), x64.zip (Windows portable), {x64,arm64}.dmg,
 ///   {x64,arm64}.{deb,rpm,tar.gz}

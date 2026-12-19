@@ -20,6 +20,10 @@
   "@noSongsInSongbook": {
     "description": "Shown when the selected songbook has no songs"
   },
+  "allSongbooks": "Zote",
+  "@allSongbooks": {
+    "description": "Label of the tab that searches every songbook"
+  },
   "historiesTitle": "Historia",
   "@historiesTitle": {
     "description": "Kichwa cha sehemu ya historia ya nyimbo"

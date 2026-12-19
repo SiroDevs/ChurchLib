@@ -380,6 +380,10 @@
     "@noSongsInSongbook": {
         "description": "Shown when the selected songbook has no songs"
     },
+    "allSongbooks": "All",
+    "@allSongbooks": {
+        "description": "Label of the tab that searches every songbook"
+    },
     "selectSongsAfresh": "Select Songs Afresh",
     "@selectSongsAfresh": {
         "description": "Action to select songs again"

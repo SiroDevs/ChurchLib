@@ -9,7 +9,7 @@ class UpdateState extends Equatable {
     this.latest = '',
     this.downloadUrl = '',
     this.fileName = '',
-    this.checksumUrl = '',
+    this.sha256 = '',
     this.releaseUrl = '',
     this.checkSequence = 0,
   });
@@ -25,8 +25,8 @@ class UpdateState extends Equatable {
   /// Name of the file [downloadUrl] points to. Empty when it is just the release page.
   final String fileName;
 
-  /// URL of the release checksum manifest.
-  final String checksumUrl;
+  /// SHA-256 digest published for the selected release asset.
+  final String sha256;
 
   final String releaseUrl;
 
@@ -42,7 +42,7 @@ class UpdateState extends Equatable {
     latest,
     downloadUrl,
     fileName,
-    checksumUrl,
+    sha256,
     releaseUrl,
     checkSequence,
   ];

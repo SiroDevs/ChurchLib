@@ -8,6 +8,7 @@ export 'bible/bible_version.dart';
 export 'bible/scripture_item.dart';
 export 'bible/scripture_list.dart';
 export 'song/songbook.dart';
+export 'song/songbook_all.dart';
 export 'song/songdraft.dart';
 export 'song/songedit.dart';
 export 'shared/entry_source.dart';

@@ -300,6 +300,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay canciones disponibles en este cancionero.';
 
   @override
+  String get allSongbooks => 'Todos';
+
+  @override
   String get selectSongsAfresh => 'Seleccionar canciones de nuevo';
 
   @override

@@ -15,6 +15,7 @@ import '../../../common/widgets/list_items/search_book_item.dart';
 import '../../../common/widgets/list_items/search_song_item.dart';
 import '../../../core/theme/theme_styles.dart';
 import '../../../data/models/song/songbook.dart';
+import '../../../data/models/song/songbook_all.dart';
 import '../../../data/models/song/songext.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../home/main/shell/app_module.dart';
@@ -55,6 +56,7 @@ class _SongsScreenState extends State<SongsScreen> {
           final outline = Theme.of(context).colorScheme.outlineVariant;
           final l10n = AppLocalizations.of(context)!;
           final hidePreview = presentation.active || AppWindow.fullScreen.value;
+          final filteredSongs = parent.filtered;
           var bigScreenView = Row(
             children: [
               Column(
@@ -63,14 +65,15 @@ class _SongsScreenState extends State<SongsScreen> {
                         books: parent.books,
                         selectedBook: parent.selectedBook,
                       ),
-                      if (parent.filtered.isEmpty)
+                      if (filteredSongs.isEmpty)
                         Text(l10n.noSongsInSongbook).center().expanded()
                       else
                         SongsList(
                           selectedSong: parent.selectedSong,
-                          songs: parent.filtered,
+                          songs: filteredSongs,
                           onTap: onSongSelect,
                           isBigScreen: true,
+                          showSongbook: parent.showingAllSongbooks,
                         ).expanded(),
                     ],
                   )
