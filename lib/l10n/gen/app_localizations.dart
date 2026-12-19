@@ -676,6 +676,12 @@ abstract class AppLocalizations {
   /// **'No songs are available in this songbook.'**
   String get noSongsInSongbook;
 
+  /// Label of the tab that searches every songbook
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allSongbooks;
+
   /// Action to select songs again
   ///
   /// In en, this message translates to:

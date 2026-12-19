@@ -299,6 +299,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhuma música está disponível neste cancioneiro.';
 
   @override
+  String get allSongbooks => 'Todos';
+
+  @override
   String get selectSongsAfresh => 'Selecionar músicas novamente';
 
   @override

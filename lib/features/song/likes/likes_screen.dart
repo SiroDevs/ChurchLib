@@ -21,11 +21,12 @@ class LikesScreen extends StatelessWidget {
     return BlocBuilder<SongSearchBloc, SongSearchState>(
       builder: (context, state) {
         final l10n = AppLocalizations.of(context)!;
-        if (state.status == SongSearchStatus.loaded && state.likes.isNotEmpty) {
+        final likes = state.likes;
+        if (state.status == SongSearchStatus.loaded && likes.isNotEmpty) {
           return ListView.builder(
-            itemCount: state.likes.length,
+            itemCount: likes.length,
             itemBuilder: (context, index) {
-              final SongExt like = state.likes[index];
+              final SongExt like = likes[index];
               return SearchSongItem(
                 song: like,
                 height: 50,

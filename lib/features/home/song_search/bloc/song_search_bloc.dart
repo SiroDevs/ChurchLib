@@ -32,7 +32,6 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
   final SongSyncRepo _syncRepo;
   final PrefRepo _prefRepo;
   final DatabaseRepo _dbRepo;
-  int _filterRequestId = 0;
   int _dataRequestId = 0;
 
   Future<void> _onSyncData(
@@ -40,7 +39,6 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
     Emitter<SongSearchState> emit,
   ) async {
     final requestId = ++_dataRequestId;
-    _filterRequestId++;
     if (await NetworkUtil.hasNetworkConnectionNow()) {
       if (requestId != _dataRequestId || emit.isDone) return;
       try {
@@ -50,17 +48,12 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
         if (requestId != _dataRequestId || emit.isDone) return;
         final songs = await _dbRepo.fetchSongs();
         if (requestId != _dataRequestId || emit.isDone) return;
-        final likes = await _dbRepo.fetchLikes();
-        if (requestId != _dataRequestId || emit.isDone) return;
-        final selectedBook = _resolveSelectedBook(books);
         emit(
           state.copyWith(
             status: SongSearchStatus.loaded,
             books: books,
             allSongs: songs,
-            selectedBook: selectedBook,
-            selectedSongs: _songsForBook(songs, selectedBook),
-            likes: likes,
+            selectedBook: _resolveSelectedBook(books),
           ),
         );
       } catch (e, stackTrace) {
@@ -79,7 +72,6 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
     Emitter<SongSearchState> emit,
   ) async {
     final requestId = ++_dataRequestId;
-    _filterRequestId++;
     emit(state.copyWith(status: SongSearchStatus.loading, feedback: null));
     try {
       final books = await _dbRepo.fetchBooks();
@@ -91,9 +83,7 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
           status: SongSearchStatus.loaded,
           books: books,
           allSongs: songs,
-          selectedSongs: const [],
-          likes: const [],
-          selectedBook: null,
+          selectedBook: allSongbooksEntry(),
         ),
       );
     } catch (e) {
@@ -108,51 +98,10 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
     }
   }
 
-  Future<void> _onFilterData(
-    FilterData event,
-    Emitter<SongSearchState> emit,
-  ) async {
-    final requestId = ++_filterRequestId;
-    emit(state.copyWith(status: SongSearchStatus.filtering));
-    try {
-      final bookId = event.book.bookId;
-      if (bookId == null) {
-        if (requestId == _filterRequestId && !emit.isDone) {
-          emit(
-            state.copyWith(
-              status: SongSearchStatus.loaded,
-              selectedBook: event.book,
-              selectedSongs: const [],
-              feedback: null,
-            ),
-          );
-        }
-        return;
-      }
-      final songs = await _dbRepo.fetchSongs(bid: bookId);
-      if (requestId != _filterRequestId || emit.isDone) return;
-      final likes = await _dbRepo.fetchLikes();
-      if (requestId != _filterRequestId || emit.isDone) return;
-      emit(
-        state.copyWith(
-          status: SongSearchStatus.loaded,
-          selectedBook: event.book,
-          selectedSongs: songs,
-          likes: likes,
-          feedback: null,
-        ),
-      );
-    } catch (e) {
-      logger('Unable to: $e');
-      if (requestId == _filterRequestId && !emit.isDone) {
-        emit(
-          state.copyWith(
-            status: SongSearchStatus.failure,
-            feedback: 'Unable to display songs',
-          ),
-        );
-      }
-    }
+  // Songs are already loaded, so switching songbook needs no database query
+  void _onFilterData(FilterData event, Emitter<SongSearchState> emit) {
+    if (event.book.bookId == state.selectedBook?.bookId) return;
+    emit(state.copyWith(selectedBook: event.book, feedback: null));
   }
 
   Future<void> _onResetData(
@@ -160,7 +109,6 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
     Emitter<SongSearchState> emit,
   ) async {
     final requestId = ++_dataRequestId;
-    _filterRequestId++;
     emit(state.copyWith(status: SongSearchStatus.loading));
     try {
       await _dbRepo.removeAllBooks();
@@ -176,17 +124,11 @@ class SongSearchBloc extends Bloc<SongSearchEvent, SongSearchState> {
     }
   }
 
-  SongBook? _resolveSelectedBook(List<SongBook> books) {
+  SongBook _resolveSelectedBook(List<SongBook> books) {
     final selectedId = state.selectedBook?.bookId;
     for (final book in books) {
       if (book.bookId == selectedId) return book;
     }
-    return books.isEmpty ? null : books.first;
-  }
-
-  List<SongExt> _songsForBook(List<SongExt> songs, SongBook? book) {
-    final bookId = book?.bookId;
-    if (bookId == null) return const [];
-    return songs.where((song) => song.book == bookId).toList();
+    return allSongbooksEntry();
   }
 }

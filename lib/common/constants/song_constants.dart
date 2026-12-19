@@ -3,6 +3,7 @@ class SongConstants {
   static const String editsTable = 'song_edits';
   static const String draftsTable = 'song_drafts';
   static const String booksTable = 'song_books';
+  static const int allBooksId = 0;
   static const String songsTable = 'songs';
   static const String listsTable = 'song_lists';
   static const String searchesTable = 'search_entries';

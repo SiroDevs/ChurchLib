@@ -204,12 +204,7 @@ class SongSearchScreenState extends State<SongSearchScreen> {
             );
           }
           if (state.status == SongSearchStatus.initial ||
-              state.status == SongSearchStatus.loading ||
-              (state.status == SongSearchStatus.filtering &&
-                  state.selectedBook == null) ||
-              (state.status == SongSearchStatus.loaded &&
-                  state.books.isNotEmpty &&
-                  state.selectedBook == null)) {
+              state.status == SongSearchStatus.loading) {
             return const Scaffold(body: SongSearchLoading());
           }
           return homeView;

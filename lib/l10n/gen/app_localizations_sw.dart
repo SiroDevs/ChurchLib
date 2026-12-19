@@ -298,6 +298,9 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hakuna nyimbo kwenye kitabu hiki cha nyimbo.';
 
   @override
+  String get allSongbooks => 'Zote';
+
+  @override
   String get selectSongsAfresh => 'Chagua nyimbo upya';
 
   @override
